@@ -1,46 +1,96 @@
-# Docker and Virtualization Task
+# WordPress Docker Cluster with NGINX Load Balancing
 
-## Docker Compose Setup
+This project demonstrates a containerized WordPress infrastructure using Docker Compose.  
+It simulates a small high availability WordPress hosting environment with multiple application nodes and an NGINX load balancer.
 
-This task involves setting up a multi-container Docker application using Docker Compose. The setup includes two WordPress instances, a MySQL database, and an Nginx server for load balancing.
+The stack includes:
 
-### Services
+• NGINX reverse proxy and load balancer  
+• two WordPress application containers  
+• MySQL database container  
+• persistent storage using Docker volumes  
 
-- **WordPress1 & WordPress2**: Two instances of WordPress using the latest image.
-- **Database (db)**: A MySQL database using version 5.7.
-- **Nginx**: A web server to manage traffic to the WordPress instances.
+The goal of the project is to practice infrastructure setup, container orchestration, and troubleshooting typical WordPress hosting issues.
 
-### Volumes
+---
 
-- **wordpress_data**: Stores WordPress data.
-- **db_data**: Stores MySQL data.
+## Architecture
 
-### Dependencies
+Client  
+↓  
+NGINX Load Balancer  
+↓  
+WordPress Container 1  
+WordPress Container 2  
+↓  
+MySQL Database
 
-- WordPress instances depend on the database.
-- Nginx depends on both WordPress instances.
+NGINX distributes traffic across the WordPress containers while both instances share the same MySQL database.
 
-## Research Topics
+---
 
-### What is the difference between virtualization and dockerization?
+## Tech Stack
 
-Virtualization involves creating virtual machines that run on a hypervisor, allowing multiple operating systems to run on a single physical machine. Each VM has its own OS and resources, which can lead to overhead.
+Linux  
+Docker  
+Docker Compose  
+NGINX  
+WordPress  
+MySQL
 
-Dockerization, on the other hand, uses containerization to run applications in isolated environments called containers. Containers share the host OS kernel, making them more lightweight and efficient compared to VMs.
+---
 
-### Types of Docker Networks
+## Services
 
-1. **Bridge Network**: The default network type for containers. It allows containers to communicate with each other on the same host.
-2. **Host Network**: Removes network isolation between the container and the Docker host, using the host's networking directly.
-3. **Overlay Network**: Enables communication between containers on different Docker hosts, typically used in Docker Swarm.
-4. **Macvlan Network**: Assigns a MAC address to each container, making it appear as a physical device on the network.
+### NGINX
 
-### Types of Docker Volumes
+Acts as a reverse proxy and load balancer.
 
-1. **Named Volumes**: Managed by Docker and stored in a part of the host filesystem that is managed by Docker.
-2. **Anonymous Volumes**: Similar to named volumes but without a specific name, often used for temporary data.
-3. **Host Volumes**: Bind mounts that map a host path to a container path, allowing for persistent data storage.
+Responsibilities:
 
-### What is Docker Swarm, and when to use it?
+• distributes requests between WordPress containers  
+• routes HTTP traffic to backend services  
+• simulates load balancing used in real hosting environments
 
-Docker Swarm is a native clustering and orchestration tool for Docker. It allows you to manage a cluster of Docker nodes as a single virtual system. Swarm is used when you need to deploy applications across multiple Docker hosts, ensuring high availability, load balancing, and scaling of services.
+### WordPress Containers
+
+Two WordPress instances simulate horizontal scaling.
+
+Responsibilities:
+
+• serve the WordPress application  
+• connect to the shared MySQL database  
+• handle incoming requests forwarded by NGINX
+
+### MySQL Database
+
+Stores WordPress application data including:
+
+• posts  
+• users  
+• configuration  
+• plugins and metadata
+
+Database persistence is implemented using Docker volumes.
+
+---
+
+## Volumes
+
+wordpress_data  
+Stores WordPress files and persistent data.
+
+db_data  
+Stores MySQL database data to prevent data loss when containers restart.
+
+---
+
+## Container Dependencies
+
+WordPress containers depend on the MySQL database service.
+
+NGINX depends on the WordPress containers to route incoming requests correctly.
+
+Docker Compose manages the startup order and networking between services.
+
+---
